@@ -1,0 +1,6 @@
+[submodule "FufuLauncher.UnlockerIsland"]
+	path = FufuLauncher.UnlockerIsland
+	url = https://github.com/sglwsjxh/FufuLauncher.UnlockerIsland.git
+[submodule "FufuLauncher.CaptureApp"]
+	path = FufuLauncher.CaptureApp
+	url = https://github.com/sglwsjxh/FufuLauncher.CaptureApp.git
