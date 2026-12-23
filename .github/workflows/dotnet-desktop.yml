@@ -16,6 +16,7 @@ jobs:
       uses: actions/checkout@v4
       with:
         fetch-depth: 0
+        submodules: recursive
 
     - name: Install .NET Core
       uses: actions/setup-dotnet@v4
@@ -42,57 +43,39 @@ jobs:
             exit 1
         }
 
-    - name: Checkout FufuLauncher.UnlockerIsland
-      uses: actions/checkout@v4
-      with:
-        repository: FufuLauncher/FufuLauncher.UnlockerIsland
-        path: FufuLauncher.UnlockerIsland_Repo
-
     - name: Build UnlockerIsland Projects
       run: |
-        msbuild FufuLauncher.UnlockerIsland_Repo\FufuLauncher.UnlockerIsland\FufuLauncher.UnlockerIsland.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v145
-        msbuild FufuLauncher.UnlockerIsland_Repo\Launcher\Launcher.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
-        msbuild FufuLauncher.UnlockerIsland_Repo\Launcher_2\Launcher_2.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+        msbuild FufuLauncher.UnlockerIsland\FufuLauncher.UnlockerIsland\FufuLauncher.UnlockerIsland.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v145
+        msbuild FufuLauncher.UnlockerIsland\Launcher\Launcher.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+        msbuild FufuLauncher.UnlockerIsland\Launcher_2\Launcher_2.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
 
     - name: Replace Executables and Copy Plugin
       shell: pwsh
       run: |
         $baseOutputDir = "${{ env.OUTPUT_DIR }}"
 
-        $launcherDll = Get-ChildItem -Path "FufuLauncher.UnlockerIsland_Repo" -Filter "Launcher.dll" -Recurse | Where-Object { $_.FullName -match "x64" -and $_.FullName -match "Release" } | Select-Object -First 1
+        $launcherDll = Get-ChildItem -Path "FufuLauncher.UnlockerIsland" -Filter "Launcher.dll" -Recurse | Where-Object { $_.FullName -match "x64" -and $_.FullName -match "Release" } | Select-Object -First 1
         if ($launcherDll) { Copy-Item -Path $launcherDll.FullName -Destination "$baseOutputDir\Launcher.dll" -Force }
 
-        $launcher2Exe = Get-ChildItem -Path "FufuLauncher.UnlockerIsland_Repo" -Filter "Launcher_2.exe" -Recurse | Where-Object { $_.FullName -match "x64" -and $_.FullName -match "Release" } | Select-Object -First 1
+        $launcher2Exe = Get-ChildItem -Path "FufuLauncher.UnlockerIsland" -Filter "Launcher_2.exe" -Recurse | Where-Object { $_.FullName -match "x64" -and $_.FullName -match "Release" } | Select-Object -First 1
         if ($launcher2Exe) { Copy-Item -Path $launcher2Exe.FullName -Destination "$baseOutputDir\Launcher_2.exe" -Force }
 
         $pluginOutputDir = "$baseOutputDir\Plugins\FuFuPlugin"
         New-Item -ItemType Directory -Force -Path $pluginOutputDir | Out-Null
-        $unlockerDll = Get-ChildItem -Path "FufuLauncher.UnlockerIsland_Repo" -Filter "FufuLauncher.UnlockerIsland.dll" -Recurse | Where-Object { $_.FullName -match "x64" -and $_.FullName -match "Release" } | Select-Object -First 1
+        $unlockerDll = Get-ChildItem -Path "FufuLauncher.UnlockerIsland" -Filter "FufuLauncher.UnlockerIsland.dll" -Recurse | Where-Object { $_.FullName -match "x64" -and $_.FullName -match "Release" } | Select-Object -First 1
         
         if ($unlockerDll) {
             Copy-Item -Path $unlockerDll.FullName -Destination "$pluginOutputDir\FufuLauncher.UnlockerIsland.dll" -Force
         }
 
-    - name: Checkout FufuLauncher.CaptureApp
-      uses: actions/checkout@v4
-      with:
-        repository: FufuLauncher/FufuLauncher.CaptureApp
-        path: FufuLauncher.CaptureApp_Repo
-
-    - name: Setup NuGet
-      uses: NuGet/setup-nuget@v2
-
-    - name: Restore CaptureApp NuGet Packages
-      run: nuget restore FufuLauncher.CaptureApp_Repo\CaptureApp.sln
-
     - name: Build CaptureApp
-      run: msbuild FufuLauncher.CaptureApp_Repo\CaptureApp.sln /p:Configuration=Release /p:Platform="Any CPU"
+      run: dotnet build FufuLauncher.CaptureApp\CaptureApp.csproj -c Release
 
     - name: Replace CaptureApp.exe
       shell: pwsh
       run: |
         $baseOutputDir = "${{ env.OUTPUT_DIR }}"
-        $captureAppExe = Get-ChildItem -Path "FufuLauncher.CaptureApp_Repo" -Filter "CaptureApp.exe" -Recurse | Where-Object { $_.FullName -match "Release" } | Select-Object -First 1
+        $captureAppExe = Get-ChildItem -Path "FufuLauncher.CaptureApp" -Filter "CaptureApp.exe" -Recurse | Where-Object { $_.FullName -match "Release" } | Select-Object -First 1
         
         if ($captureAppExe) {
             Copy-Item -Path $captureAppExe.FullName -Destination "$baseOutputDir\CaptureApp.exe" -Force
